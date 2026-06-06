@@ -1,6 +1,12 @@
 # llama_mlx
 
+Installation 
 
+```sh
+swift build
+./compile_metal.sh
+swift run
+```
 
 ### Metal Shaders Compilation (Important)
 
@@ -15,7 +21,7 @@ To fix this, we have provided a script `compile_metal.sh` which compiles the sha
 
 Ensure you run `./compile_metal.sh` after running `swift build` so that the executable can locate the Metal library next to the binary.
 
-Run the server
+# Run the server
 
 ```sh
 swift run
