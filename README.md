@@ -1,40 +1,6 @@
 # llama_mlx
 
-```sh
-swift build -c release
-.build/release/MLXOpenAIServer --model sleepy186247/Qwen3.6-35B-A3B-uncensored-heretic-Native-MTP-Preserved-mlx-8Bit
-```
 
-An OpenAI-compatible API server written in Swift, powered by `swift-nio` and `mlx-swift-lm` for running Local LLMs efficiently on Apple Silicon.
-
-## Architecture
-
-The project is structured into three main targets:
-- **`LlamaMlxServer`**: A reusable Swift library containing the core HTTP NIO handler, OpenAI API request/response structures, and model loading logic.
-- **`llama_mlx`**: The executable command line entrypoint that runs the server.
-- **`LlamaMlxServerTests`**: Integration tests utilizing `XCTest` to verify API conformance (using a mock echo completion handler to avoid downloading models during tests).
-
-```
-Sources/
-├── LlamaMlxServer/
-│   ├── Server.swift          # NIO HTTP server bootstrap, routing, and types
-│   └── OpenaiServer.swift    # MLX model loader and completion implementation
-└── llama_mlx/
-    └── main.swift            # CLI execution and config
-Tests/
-└── LlamaMlxServerTests/
-    └── ServerTests.swift     # XCTest integration tests for all endpoints
-```
-
-## Setup & Installation
-
-Ensure you have Swift 6.0+ installed (e.g. from Xcode or [swift.org](https://swift.org)).
-
-Clone the repository and build the project:
-
-```bash
-swift build -c release
-```
 
 ### Metal Shaders Compilation (Important)
 
@@ -49,34 +15,12 @@ To fix this, we have provided a script `compile_metal.sh` which compiles the sha
 
 Ensure you run `./compile_metal.sh` after running `swift build` so that the executable can locate the Metal library next to the binary.
 
-## Running Tests
+Run the server
 
-To run the automated API suite to verify the server endpoints:
-
-```bash
-swift test
+```sh
+swift run
 ```
 
-## Running the Server
-
-Start the OpenAI-compatible server using the built executable:
-
-```bash
-swift run llama_mlx [options]
-```
-
-### Options
-
-- `--model <name>`: The HuggingFace MLX model ID (default: `"sleepy186247/Qwen3.6-35B-A3B-uncensored-heretic-Native-MTP-Preserved-mlx-8Bit"`).
-- `--host <ip>`: The host interface to bind the server to (default: `127.0.0.1`).
-- `--port <number>`: The port to listen on (default: `8080`).
-
-Example:
-```bash
-swift run llama_mlx --model sleepy186247/Qwen3.6-35B-A3B-uncensored-heretic-Native-MTP-Preserved-mlx-8Bit --port 8080
-```
-
----
 
 ## API Examples
 
