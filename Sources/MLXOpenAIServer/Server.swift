@@ -44,6 +44,7 @@ func setupRoutes(_ app: Application) throws {
         let model = chatReq.model ?? "local-mlx-model"
         let temp = chatReq.temperature ?? 0.7
         let maxTokens = chatReq.max_tokens ?? 200000
+        let enableThinking = chatReq.chat_template_kwargs?.enable_thinking ?? false
         
         let messages = chatReq.messages.map { ["role": $0.role, "content": $0.content] }
         
@@ -62,7 +63,8 @@ func setupRoutes(_ app: Application) throws {
                         _ = try await ModelManager.shared.generate(
                             messages: messages,
                             temperature: temp,
-                            maxTokens: maxTokens
+                            maxTokens: maxTokens,
+                            enableThinking: enableThinking
                         ) { chunk in
                             let delta = OpenAIStreamChunk.Choice.Delta(
                                 role: isFirst ? "assistant" : nil,
@@ -110,6 +112,7 @@ func setupRoutes(_ app: Application) throws {
                 messages: messages,
                 temperature: temp,
                 maxTokens: maxTokens,
+                enableThinking: enableThinking,
                 streamChunkHandler: nil
             )
             
@@ -133,11 +136,15 @@ struct OpenAIChatRequest: Codable {
         let role: String
         let content: String
     }
+    struct ChatTemplateKwargs: Codable {
+        let enable_thinking: Bool?
+    }
     let model: String?
     let messages: [Message]
     let temperature: Float?
     let max_tokens: Int?
     let stream: Bool?
+    let chat_template_kwargs: ChatTemplateKwargs?
 }
 
 struct OpenAIChatResponse: Content {

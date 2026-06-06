@@ -24,6 +24,7 @@ public actor ModelManager {
         messages: [[String: String]],
         temperature: Float = 0.7,
         maxTokens: Int = 1000,
+        enableThinking: Bool = false,
         streamChunkHandler: ((String) -> Void)? = nil
     ) async throws -> String {
         guard let container = self.container else {
@@ -37,10 +38,19 @@ public actor ModelManager {
         
         return try await container.perform { context in
             
-            let tokens = try context.tokenizer.applyChatTemplate(messages: messages)
+            let tokens = try context.tokenizer.applyChatTemplate(
+                messages: messages,
+                tools: nil,
+                additionalContext: ["enable_thinking": enableThinking]
+            )
             let promptString = context.tokenizer.decode(tokenIds: tokens)
+            print("PROMPT STRING SENT TO MODEL:\n\(promptString)\n[END PROMPT]")
+            fflush(stdout)
             
-            let input = try await context.processor.prepare(input: UserInput(prompt: promptString))
+            let input = try await context.processor.prepare(input: UserInput(
+                messages: messages,
+                additionalContext: ["enable_thinking": enableThinking]
+            ))
             
             let stream = try MLXLMCommon.generate(
                 input: input,
